@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.nids.controller.AlertsPanelController"
+      prefWidth="340" styleClass="alerts-panel" spacing="8">
+    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <Label text="&#x26A0; ALERTS" styleClass="alerts-header"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="lblAlertTotal" text="0 alerts" styleClass="badge-count"/>
+    </HBox>
+
+    <!-- Filter row -->
+    <HBox spacing="6">
+        <ComboBox fx:id="severityFilter" promptText="All Severities" prefWidth="140"/>
+        <TextField fx:id="searchField" promptText="Search..." HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <TableView fx:id="alertsTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colTime"     text="Time"    prefWidth="62"/>
+            <TableColumn fx:id="colSeverity" text="Sev"     prefWidth="68"/>
+            <TableColumn fx:id="colType"     text="Type"    prefWidth="76"/>
+            <TableColumn fx:id="colSrcIp"    text="Source"  prefWidth="110"/>
+        </columns>
+        <placeholder>
+            <Label text="No alerts — system is clean" style="-fx-text-fill: #238636; -fx-font-size: 12;"/>
+        </placeholder>
+    </TableView>
+
+    <!-- Message area for selected alert -->
+    <TextArea fx:id="alertDetail" prefRowCount="3" editable="false" wrapText="true"
+              promptText="Select an alert to see details..."
+              styleClass="alert-detail"/>
+
+    <HBox spacing="8" alignment="CENTER_RIGHT">
+        <Button text="Ack All" styleClass="btn-secondary" onAction="#onBtnAcknowledgeAll"/>
+        <Button text="Clear" styleClass="btn-danger" onAction="#onBtnClear"/>
+    </HBox>
+</VBox>

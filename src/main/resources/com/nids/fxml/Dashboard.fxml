@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.nids.controller.DashboardController"
+            prefWidth="1400" prefHeight="900"
+            styleClass="root">
+
+    <!-- TOP BAR -->
+    <top>
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" minHeight="60">
+            <padding><Insets top="0" right="16" bottom="0" left="16"/></padding>
+
+            <Label text="&#x1F6E1; NIDS Monitor" styleClass="app-title"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label fx:id="lblScenario" styleClass="scenario-label" text=""/>
+            <Label fx:id="lblStatus" styleClass="status-badge" text="STOPPED"/>
+
+            <Separator orientation="VERTICAL"/>
+
+            <ComboBox fx:id="interfaceCombo" promptText="Select Interface" prefWidth="280"/>
+
+            <Button fx:id="btnStart" text="▶  Start" styleClass="btn-primary"
+                    onAction="#onBtnStart"/>
+            <Button fx:id="btnStartSim" text="&#x1F4BB;  Simulate" styleClass="btn-secondary"
+                    onAction="#onBtnStartSim"/>
+            <Button fx:id="btnStop" text="&#x25A0;  Stop" styleClass="btn-danger"
+                    onAction="#onBtnStop" disable="true"/>
+        </HBox>
+    </top>
+
+    <!-- LEFT SIDEBAR -->
+    <left>
+        <VBox styleClass="sidebar" prefWidth="230" spacing="8">
+            <padding><Insets top="16" right="12" bottom="16" left="12"/></padding>
+
+            <Label text="TRAFFIC STATISTICS" styleClass="section-header"/>
+
+            <!-- Stat cards -->
+            <VBox styleClass="stat-card">
+                <Label fx:id="lblTotalPackets" text="0" styleClass="stat-number"/>
+                <Label text="Total Packets" styleClass="stat-label"/>
+            </VBox>
+            <VBox styleClass="stat-card">
+                <Label fx:id="lblTotalBytes" text="0 B" styleClass="stat-number"/>
+                <Label text="Data Transferred" styleClass="stat-label"/>
+            </VBox>
+            <VBox styleClass="stat-card">
+                <Label fx:id="lblPPS" text="0 p/s" styleClass="stat-number"/>
+                <Label text="Packets / Second" styleClass="stat-label"/>
+            </VBox>
+            <VBox styleClass="stat-card" style="-fx-border-color: #8b1a1a; -fx-border-width: 0 0 0 3; -fx-border-radius: 0 4 4 0;">
+                <Label fx:id="lblAlertStat" text="0" styleClass="stat-number" style="-fx-text-fill: #ff6b6b;"/>
+                <Label text="Alerts Detected" styleClass="stat-label"/>
+            </VBox>
+            <VBox styleClass="stat-card">
+                <Label fx:id="lblActiveConn" text="0" styleClass="stat-number" style="-fx-text-fill: #64ffda;"/>
+                <Label text="Active Connections" styleClass="stat-label"/>
+            </VBox>
+
+            <Separator styleClass="sidebar-sep"/>
+
+            <Label text="DETECTION RULES" styleClass="section-header"/>
+
+            <VBox fx:id="rulesContainer" spacing="6"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button text="Reset All Rules" styleClass="btn-secondary" maxWidth="Infinity"
+                    onAction="#onBtnResetRules"/>
+        </VBox>
+    </left>
+
+    <!-- CENTER -->
+    <center>
+        <VBox spacing="10">
+            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+
+            <!-- Traffic Chart -->
+            <LineChart fx:id="trafficChart" VBox.vgrow="NEVER" prefHeight="200"
+                       animated="false" createSymbols="false" legendVisible="true">
+                <xAxis>
+                    <CategoryAxis fx:id="timeAxis" label="Time" tickLabelRotation="0"/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis fx:id="packetAxis" label="Packets/s" lowerBound="0" autoRanging="true"/>
+                </yAxis>
+            </LineChart>
+
+            <!-- Connections Table -->
+            <Label text="ACTIVE CONNECTIONS" styleClass="section-header"/>
+            <TableView fx:id="connectionsTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colSrcIp"   text="Source IP"    prefWidth="130"/>
+                    <TableColumn fx:id="colSrcPort"  text="Src Port"     prefWidth="75"/>
+                    <TableColumn fx:id="colDstIp"    text="Destination"  prefWidth="130"/>
+                    <TableColumn fx:id="colDstPort"  text="Dst Port"     prefWidth="75"/>
+                    <TableColumn fx:id="colProto"    text="Protocol"     prefWidth="80"/>
+                    <TableColumn fx:id="colPackets"  text="Packets"      prefWidth="80"/>
+                    <TableColumn fx:id="colBytes"    text="Bytes"        prefWidth="90"/>
+                    <TableColumn fx:id="colState"    text="State"        prefWidth="100"/>
+                </columns>
+                <placeholder>
+                    <Label text="No active connections" style="-fx-text-fill: #8892b0;"/>
+                </placeholder>
+            </TableView>
+
+            <!-- Bottom status bar -->
+            <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="16">
+                <padding><Insets top="4" right="8" bottom="4" left="8"/></padding>
+                <Label fx:id="lblPacketCount" text="Packets: 0" styleClass="status-label"/>
+                <Label text="|" styleClass="status-sep"/>
+                <Label fx:id="lblByteCount"   text="Bytes: 0 B" styleClass="status-label"/>
+                <Label text="|" styleClass="status-sep"/>
+                <Label fx:id="lblAlertCount"  text="Alerts: 0" styleClass="status-label"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Export CSV"     styleClass="btn-secondary" onAction="#onBtnExportCsv"/>
+                <Button text="Export HTML"    styleClass="btn-secondary" onAction="#onBtnExportHtml"/>
+                <Button text="Clear Alerts"   styleClass="btn-danger"    onAction="#onBtnClearAlerts"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <!-- RIGHT PANEL -->
+    <right>
+        <fx:include fx:id="alertsPanel" source="AlertsPanel.fxml"/>
+    </right>
+
+</BorderPane>
