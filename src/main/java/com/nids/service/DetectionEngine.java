@@ -24,6 +24,8 @@ public class DetectionEngine {
 
     public DetectionEngine(Statistics statistics) {
         this.statistics = statistics;
+        // Rules run in order; first matching rule fires for each packet.
+        // All rules are stateless with respect to each other — multiple can fire.
         this.rules = List.of(
             new DoSRule(),
             new PortScanRule(),
@@ -41,8 +43,14 @@ public class DetectionEngine {
         this.alertConsumer = consumer;
     }
 
+    /**
+     * Called from the capture thread for every packet.
+     * Statistics are recorded immediately (thread-safe AtomicLong).
+     * Rule evaluation is offloaded to a single-threaded executor so rules
+     * can maintain stateful sliding windows without synchronization.
+     */
     public void submit(PacketInfo packet) {
-        statistics.incrementPackets(packet.getLength());
+        statistics.recordPacket(packet.getProtocol(), packet.getLength());
         detectionExecutor.submit(() -> {
             for (DetectionRule rule : rules) {
                 if (!rule.isEnabled()) continue;
@@ -52,7 +60,7 @@ public class DetectionEngine {
                         alertConsumer.accept(alert);
                     }
                 } catch (Exception e) {
-                    log.error("Rule {} threw exception", rule.getName(), e);
+                    log.error("Rule [{}] threw an exception", rule.getName(), e);
                 }
             }
         });
@@ -63,12 +71,11 @@ public class DetectionEngine {
         statistics.reset();
     }
 
-    public List<DetectionRule> getRules() {
-        return rules;
-    }
+    public List<DetectionRule> getRules() { return rules; }
 
     public void shutdown() {
         detectionExecutor.shutdownNow();
-        try { detectionExecutor.awaitTermination(2, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+        try { detectionExecutor.awaitTermination(2, TimeUnit.SECONDS); }
+        catch (InterruptedException ignored) {}
     }
 }

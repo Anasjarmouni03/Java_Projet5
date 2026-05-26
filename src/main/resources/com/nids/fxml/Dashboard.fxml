@@ -3,46 +3,39 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.chart.*?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.text.Text?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.nids.controller.DashboardController"
-            prefWidth="1400" prefHeight="900"
+            prefWidth="1440" prefHeight="900"
             styleClass="root">
 
-    <!-- TOP BAR -->
+    <!-- ══ TOP BAR ══════════════════════════════════════════════════════════ -->
     <top>
-        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" minHeight="60">
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="12" minHeight="58">
             <padding><Insets top="0" right="16" bottom="0" left="16"/></padding>
 
-            <Label text="&#x1F6E1; NIDS Monitor" styleClass="app-title"/>
-
+            <Label text="🛡 NIDS Monitor" styleClass="app-title"/>
             <Region HBox.hgrow="ALWAYS"/>
 
-            <Label fx:id="lblScenario" styleClass="scenario-label" text=""/>
-            <Label fx:id="lblStatus" styleClass="status-badge" text="STOPPED"/>
+            <Label fx:id="lblScenario" styleClass="scenario-label"/>
+            <Label fx:id="lblStatus"   styleClass="status-badge" text="STOPPED"/>
 
-            <Separator orientation="VERTICAL"/>
+            <Separator orientation="VERTICAL" style="-fx-padding: 8 0;"/>
 
-            <ComboBox fx:id="interfaceCombo" promptText="Select Interface" prefWidth="280"/>
-
-            <Button fx:id="btnStart" text="▶  Start" styleClass="btn-primary"
-                    onAction="#onBtnStart"/>
-            <Button fx:id="btnStartSim" text="&#x1F4BB;  Simulate" styleClass="btn-secondary"
-                    onAction="#onBtnStartSim"/>
-            <Button fx:id="btnStop" text="&#x25A0;  Stop" styleClass="btn-danger"
-                    onAction="#onBtnStop" disable="true"/>
+            <ComboBox fx:id="interfaceCombo" promptText="Select Network Interface" prefWidth="300"/>
+            <Button fx:id="btnStart"    text="▶  Start Capture"  styleClass="btn-primary"   onAction="#onBtnStart"/>
+            <Button fx:id="btnStartSim" text="🖥  Simulate"       styleClass="btn-secondary" onAction="#onBtnStartSim"/>
+            <Button fx:id="btnStop"     text="■  Stop"            styleClass="btn-danger"    onAction="#onBtnStop" disable="true"/>
         </HBox>
     </top>
 
-    <!-- LEFT SIDEBAR -->
+    <!-- ══ LEFT SIDEBAR ═════════════════════════════════════════════════════ -->
     <left>
-        <VBox styleClass="sidebar" prefWidth="230" spacing="8">
-            <padding><Insets top="16" right="12" bottom="16" left="12"/></padding>
+        <VBox styleClass="sidebar" prefWidth="234" spacing="7">
+            <padding><Insets top="14" right="12" bottom="14" left="12"/></padding>
 
             <Label text="TRAFFIC STATISTICS" styleClass="section-header"/>
 
-            <!-- Stat cards -->
             <VBox styleClass="stat-card">
                 <Label fx:id="lblTotalPackets" text="0" styleClass="stat-number"/>
                 <Label text="Total Packets" styleClass="stat-label"/>
@@ -55,79 +48,132 @@
                 <Label fx:id="lblPPS" text="0 p/s" styleClass="stat-number"/>
                 <Label text="Packets / Second" styleClass="stat-label"/>
             </VBox>
-            <VBox styleClass="stat-card" style="-fx-border-color: #8b1a1a; -fx-border-width: 0 0 0 3; -fx-border-radius: 0 4 4 0;">
-                <Label fx:id="lblAlertStat" text="0" styleClass="stat-number" style="-fx-text-fill: #ff6b6b;"/>
+            <VBox styleClass="stat-card" style="-fx-border-color:#8b1a1a;-fx-border-width:0 0 0 3;-fx-border-radius:0 4 4 0;">
+                <Label fx:id="lblAlertStat" text="0" styleClass="stat-number" style="-fx-text-fill:#ff6b6b;"/>
                 <Label text="Alerts Detected" styleClass="stat-label"/>
             </VBox>
             <VBox styleClass="stat-card">
-                <Label fx:id="lblActiveConn" text="0" styleClass="stat-number" style="-fx-text-fill: #64ffda;"/>
+                <Label fx:id="lblActiveConn" text="0" styleClass="stat-number" style="-fx-text-fill:#64ffda;"/>
                 <Label text="Active Connections" styleClass="stat-label"/>
             </VBox>
 
             <Separator styleClass="sidebar-sep"/>
-
             <Label text="DETECTION RULES" styleClass="section-header"/>
-
             <VBox fx:id="rulesContainer" spacing="6"/>
 
             <Region VBox.vgrow="ALWAYS"/>
-
-            <Button text="Reset All Rules" styleClass="btn-secondary" maxWidth="Infinity"
-                    onAction="#onBtnResetRules"/>
+            <Button text="↺  Reset / Clear All" styleClass="btn-secondary"
+                    maxWidth="Infinity" onAction="#onBtnResetRules"/>
         </VBox>
     </left>
 
-    <!-- CENTER -->
+    <!-- ══ CENTER ════════════════════════════════════════════════════════════ -->
     <center>
-        <VBox spacing="10">
-            <padding><Insets top="10" right="10" bottom="10" left="10"/></padding>
+        <VBox spacing="0">
 
-            <!-- Traffic Chart -->
-            <LineChart fx:id="trafficChart" VBox.vgrow="NEVER" prefHeight="200"
-                       animated="false" createSymbols="false" legendVisible="true">
-                <xAxis>
-                    <CategoryAxis fx:id="timeAxis" label="Time" tickLabelRotation="0"/>
-                </xAxis>
-                <yAxis>
-                    <NumberAxis fx:id="packetAxis" label="Packets/s" lowerBound="0" autoRanging="true"/>
-                </yAxis>
-            </LineChart>
+            <!-- Protocol distribution bar -->
+            <HBox styleClass="proto-bar" spacing="16" alignment="CENTER_LEFT" minHeight="32">
+                <padding><Insets top="0" right="16" bottom="0" left="14"/></padding>
+                <Label text="PROTOCOLS:" styleClass="proto-bar-label"/>
 
-            <!-- Connections Table -->
-            <Label text="ACTIVE CONNECTIONS" styleClass="section-header"/>
-            <TableView fx:id="connectionsTable" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn fx:id="colSrcIp"   text="Source IP"    prefWidth="130"/>
-                    <TableColumn fx:id="colSrcPort"  text="Src Port"     prefWidth="75"/>
-                    <TableColumn fx:id="colDstIp"    text="Destination"  prefWidth="130"/>
-                    <TableColumn fx:id="colDstPort"  text="Dst Port"     prefWidth="75"/>
-                    <TableColumn fx:id="colProto"    text="Protocol"     prefWidth="80"/>
-                    <TableColumn fx:id="colPackets"  text="Packets"      prefWidth="80"/>
-                    <TableColumn fx:id="colBytes"    text="Bytes"        prefWidth="90"/>
-                    <TableColumn fx:id="colState"    text="State"        prefWidth="100"/>
-                </columns>
-                <placeholder>
-                    <Label text="No active connections" style="-fx-text-fill: #8892b0;"/>
-                </placeholder>
-            </TableView>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Label fx:id="lblProtoTCP" text="TCP 0%" styleClass="proto-badge proto-tcp"/>
+                    <ProgressBar fx:id="pbTCP" prefWidth="80" prefHeight="8" progress="0" styleClass="pb-tcp"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Label fx:id="lblProtoUDP" text="UDP 0%" styleClass="proto-badge proto-udp"/>
+                    <ProgressBar fx:id="pbUDP" prefWidth="80" prefHeight="8" progress="0" styleClass="pb-udp"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Label fx:id="lblProtoICMP" text="ICMP 0%" styleClass="proto-badge proto-icmp"/>
+                    <ProgressBar fx:id="pbICMP" prefWidth="60" prefHeight="8" progress="0" styleClass="pb-icmp"/>
+                </HBox>
+                <HBox spacing="5" alignment="CENTER_LEFT">
+                    <Label fx:id="lblProtoARP" text="ARP 0%" styleClass="proto-badge proto-arp"/>
+                    <ProgressBar fx:id="pbARP" prefWidth="60" prefHeight="8" progress="0" styleClass="pb-arp"/>
+                </HBox>
+            </HBox>
+
+            <!-- Main tabbed content -->
+            <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE" styleClass="main-tabs">
+
+                <!-- ── Tab 1: Traffic Overview ── -->
+                <Tab text="📊  Traffic Overview">
+                    <VBox spacing="8">
+                        <padding><Insets top="8" right="10" bottom="4" left="10"/></padding>
+
+                        <LineChart fx:id="trafficChart" prefHeight="190"
+                                   animated="false" createSymbols="false" legendVisible="true">
+                            <xAxis><CategoryAxis fx:id="timeAxis" label="Time" tickLabelRotation="0"/></xAxis>
+                            <yAxis><NumberAxis label="Packets/s" autoRanging="true" lowerBound="0"/></yAxis>
+                        </LineChart>
+
+                        <Label text="ACTIVE CONNECTIONS" styleClass="section-header"
+                               style="-fx-padding: 2 0 2 0;"/>
+
+                        <TableView fx:id="connectionsTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colSrcIp"   text="Source IP"   prefWidth="120"/>
+                                <TableColumn fx:id="colSrcPort" text="Src Port"    prefWidth="70"/>
+                                <TableColumn fx:id="colDstIp"   text="Destination" prefWidth="120"/>
+                                <TableColumn fx:id="colDstPort" text="Dst Port"    prefWidth="70"/>
+                                <TableColumn fx:id="colProto"   text="Proto"       prefWidth="65"/>
+                                <TableColumn fx:id="colPackets" text="Pkts"        prefWidth="65"/>
+                                <TableColumn fx:id="colBytes"   text="Bytes"       prefWidth="85"/>
+                                <TableColumn fx:id="colState"   text="State"       prefWidth="95"/>
+                            </columns>
+                            <placeholder><Label text="No active connections" style="-fx-text-fill:#8892b0;"/></placeholder>
+                        </TableView>
+                    </VBox>
+                </Tab>
+
+                <!-- ── Tab 2: Packet Log ── -->
+                <Tab text="📦  Packet Log">
+                    <VBox spacing="6">
+                        <padding><Insets top="8" right="10" bottom="4" left="10"/></padding>
+
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label text="Protocol filter:" style="-fx-text-fill:#8892b0;-fx-font-size:11;"/>
+                            <ComboBox fx:id="packetProtoFilter" prefWidth="120"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="Last 500 packets — newest first"
+                                   style="-fx-text-fill:#484f58;-fx-font-size:10;"/>
+                        </HBox>
+
+                        <TableView fx:id="packetLogTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="plTime"    text="Time"         prefWidth="95"/>
+                                <TableColumn fx:id="plProto"   text="Proto"        prefWidth="68"/>
+                                <TableColumn fx:id="plSrc"     text="Source"       prefWidth="155"/>
+                                <TableColumn fx:id="plDst"     text="Destination"  prefWidth="155"/>
+                                <TableColumn fx:id="plLen"     text="Len"          prefWidth="60"/>
+                                <TableColumn fx:id="plFlags"   text="Flags"        prefWidth="90"/>
+                                <TableColumn fx:id="plSummary" text="Summary"      prefWidth="340"/>
+                            </columns>
+                            <placeholder><Label text="Capture not started yet" style="-fx-text-fill:#8892b0;"/></placeholder>
+                        </TableView>
+                    </VBox>
+                </Tab>
+
+            </TabPane>
 
             <!-- Bottom status bar -->
-            <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="16">
-                <padding><Insets top="4" right="8" bottom="4" left="8"/></padding>
-                <Label fx:id="lblPacketCount" text="Packets: 0" styleClass="status-label"/>
+            <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="14" minHeight="28">
+                <padding><Insets top="4" right="10" bottom="4" left="10"/></padding>
+                <Label fx:id="lblPacketCount" text="Packets: 0"  styleClass="status-label"/>
                 <Label text="|" styleClass="status-sep"/>
-                <Label fx:id="lblByteCount"   text="Bytes: 0 B" styleClass="status-label"/>
+                <Label fx:id="lblByteCount"   text="Bytes: 0 B"  styleClass="status-label"/>
                 <Label text="|" styleClass="status-sep"/>
-                <Label fx:id="lblAlertCount"  text="Alerts: 0" styleClass="status-label"/>
+                <Label fx:id="lblAlertCount"  text="Alerts: 0"   styleClass="status-label"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Export CSV"     styleClass="btn-secondary" onAction="#onBtnExportCsv"/>
-                <Button text="Export HTML"    styleClass="btn-secondary" onAction="#onBtnExportHtml"/>
-                <Button text="Clear Alerts"   styleClass="btn-danger"    onAction="#onBtnClearAlerts"/>
+                <Button text="Export CSV"   styleClass="btn-secondary" onAction="#onBtnExportCsv"/>
+                <Button text="Export HTML"  styleClass="btn-secondary" onAction="#onBtnExportHtml"/>
+                <Button text="Clear All"    styleClass="btn-danger"    onAction="#onBtnClearAlerts"/>
             </HBox>
         </VBox>
     </center>
 
-    <!-- RIGHT PANEL -->
+    <!-- ══ RIGHT: ALERTS PANEL ═══════════════════════════════════════════════ -->
     <right>
         <fx:include fx:id="alertsPanel" source="AlertsPanel.fxml"/>
     </right>
